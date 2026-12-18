@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLUE-F | Mi centro de entretenimiento</title>
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#121725;--line:#273149;--blue:#617cff;--text:#f4f6ff;--muted:#aab3ca}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:radial-gradient(circle at top,#1b2450 0,#080a12 45%);color:var(--text);min-height:100vh}
+header{padding:28px 18px 18px;text-align:center}h1{margin:0;font-size:clamp(2.2rem,8vw,4rem);letter-spacing:.16em}header p{color:var(--muted);margin:8px 0}
+main{max-width:1050px;margin:auto;padding:16px}.section-title{font-size:1.15rem;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+a.tile,.panel{background:linear-gradient(145deg,#171e30,#101522);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--text);text-decoration:none}
+a.tile{display:block;transition:.18s}a.tile:hover{transform:translateY(-3px);border-color:var(--blue)}
+.tile b{display:block;margin-top:9px}.tile small{color:var(--muted)}
+.panel{margin:12px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:#0b1020;color:var(--text)}
+input,textarea{width:100%}textarea{min-height:100px;resize:vertical}button{background:#526cf0;border:0;font-weight:650;cursor:pointer}button.secondary{background:#283149}
+.task{display:flex;gap:9px;align-items:center;margin:8px 0}.task input{width:auto}
+#clock{font-size:2rem;font-weight:700}#timer{font-size:2.2rem;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:30px 12px}
+</style>
+</head>
+<body>
+<header><h1>BLUE-F</h1><p>Mi centro de entretenimiento</p></header>
+<main>
+<h2 class="section-title">ENTRETENIMIENTO</h2>
+<div class="grid">
+<a class="tile" href="https://www.roblox.com/" target="_blank" rel="noopener"><span>🎮</span><b>Roblox</b><small>Juegos online</small></a>
+<a class="tile" href="https://www.crazygames.com/" target="_blank" rel="noopener"><span>🕹️</span><b>Juegos web</b><small>CrazyGames</small></a>
+<a class="tile" href="https://chatgpt.com/" target="_blank" rel="noopener"><span>🤖</span><b>ChatGPT</b><small>Asistente IA</small></a>
+<a class="tile" href="https://www.google.com/" target="_blank" rel="noopener"><span>🔎</span><b>Google</b><small>Buscar</small></a>
+<a class="tile" href="https://www.youtube.com/" target="_blank" rel="noopener"><span>▶️</span><b>YouTube</b><small>Videos</small></a>
+<a class="tile" href="https://open.spotify.com/" target="_blank" rel="noopener"><span>🎵</span><b>Spotify</b><small>Música</small></a>
+<a class="tile" href="https://discord.com/app" target="_blank" rel="noopener"><span>💬</span><b>Discord</b><small>Comunidades</small></a>
+<a class="tile" href="https://www.coolmathgames.com/" target="_blank" rel="noopener"><span>🧩</span><b>Coolmath Games</b><small>Juegos y retos</small></a>
+</div>
+<h2 class="section-title">HERRAMIENTAS</h2>
+<div class="grid">
+<div class="panel"><div id="clock">--:--:--</div><small id="today">Reloj local</small></div>
+<div class="panel"><b>🌦️ Clima</b><p id="weather">Pulsa para consultar el clima de tu ubicación.</p><button id="weatherBtn">Consultar clima</button></div>
+<div class="panel"><b>🧮 Calculadora</b><input id="calc" placeholder="Ej. (12+8)*3"><div class="row" style="margin-top:8px"><button id="calcBtn">Calcular</button><span id="calcResult"></span></div></div>
+</div>
+<h2 class="section-title">STUDY MODE</h2>
+<div class="panel"><b>📝 Mis notas</b><textarea id="notes" placeholder="Escribe tus notas aquí..."></textarea><small>Se guardan en este navegador.</small></div>
+<div class="panel"><b>✅ Lista de tareas</b><div class="row"><input id="taskInput" placeholder="Añadir una tarea"><button id="addTask">Añadir</button></div><div id="tasks"></div></div>
+<div class="panel"><b>⏳ Temporizador de estudio</b><div id="timer">25:00</div><div class="row"><button id="startTimer">Iniciar</button><button class="secondary" id="pauseTimer">Pausar</button><button class="secondary" id="resetTimer">Reiniciar</button></div></div>
+<div class="panel"><b>💡 Consejo de estudio</b><p id="tip">Divide una tarea grande en pasos pequeños y toma descansos cortos.</p><button id="newTip">Otro consejo</button></div>
+</main>
+<footer>BLUE-F · Tu espacio digital</footer>
+<script>
+const $=id=>document.getElementById(id);
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString();$('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});}tick();setInterval(tick,1000);
+$('notes').value=localStorage.getItem('bluef-notes')||'';$('notes').addEventListener('input',e=>localStorage.setItem('bluef-notes',e.target.value));
+let tasks=JSON.parse(localStorage.getItem('bluef-tasks')||'[]');
+function renderTasks(){ $('tasks').innerHTML='';tasks.forEach((t,i)=>{const row=document.createElement('label');row.className='task';const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{tasks[i].done=cb.checked;saveTasks();};const span=document.createElement('span');span.textContent=t.text;if(t.done)span.style.textDecoration='line-through';const del=document.createElement('button');del.className='secondary';del.textContent='×';del.onclick=()=>{tasks.splice(i,1);saveTasks();};row.append(cb,span,del);$('tasks').append(row);});}
+function saveTasks(){localStorage.setItem('bluef-tasks',JSON.stringify(tasks));renderTasks();}
+$('addTask').onclick=()=>{const v=$('taskInput').value.trim();if(v){tasks.push({text:v,done:false});$('taskInput').value='';saveTasks();}};$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click();});renderTasks();
+$('calcBtn').onclick=()=>{try{const s=$('calc').value.trim();if(!/^[0-9+\-*/(). %]+$/.test(s))throw 0;const n=Function('"use strict";return ('+s+')')();$('calcResult').textContent=Number.isFinite(n)?'= '+n:'Revisa la operación';}catch{$('calcResult').textContent='Operación no válida';}};
+let remaining=1500,interval=null;function showTimer(){$('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}showTimer();
+$('startTimer').onclick=()=>{if(interval)return;interval=setInterval(()=>{if(remaining>0){remaining--;showTimer();}else{clearInterval(interval);interval=null;alert('¡Terminaste los 25 minutos de estudio!');}},1000);};
+$('pauseTimer').onclick=()=>{clearInterval(interval);interval=null;};$('resetTimer').onclick=()=>{clearInterval(interval);interval=null;remaining=1500;showTimer();};
+const tips=['Estudia en bloques cortos y descansa un poco entre ellos.','Deja el teléfono a un lado mientras haces una tarea.','Explica el tema con tus propias palabras.','Empieza por la tarea más importante.','Repasa tus apuntes al terminar.'];$('newTip').onclick=()=>{$('tip').textContent=tips[Math.floor(Math.random()*tips.length)];};
+$('weatherBtn').onclick=()=>{if(!navigator.geolocation){$('weather').textContent='Tu navegador no permite consultar la ubicación.';return;}$('weather').textContent='Buscando tu ubicación...';navigator.geolocation.getCurrentPosition(async p=>{try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,apparent_temperature,weather_code`;const r=await fetch(u);const j=await r.json();$('weather').textContent=`Temperatura: ${j.current.temperature_2m}°C · Sensación: ${j.current.apparent_temperature}°C`;}catch{$('weather').textContent='No se pudo consultar el clima.';}},()=>{$('weather').textContent='Permite el acceso a la ubicación para consultar el clima.';});};
+</script>
+</body></html>
